@@ -1,0 +1,765 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9a96e;--gold2:#e8c98a;--gold-dim:rgba(201,169,110,0.15);
+  --bg:#050508;--surface:rgba(255,255,255,0.03);
+  --border:rgba(255,255,255,0.07);--border-gold:rgba(201,169,110,0.25);
+  --text:#ede8df;--text-muted:rgba(237,232,223,0.45);--text-dim:rgba(237,232,223,0.22);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ── CANVAS LAYER ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 40px;
+  transition:background .4s,border-color .4s,padding .3s;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{background:rgba(5,5,8,0.92);backdrop-filter:blur(24px);border-color:rgba(255,255,255,0.06);padding:12px 40px}
+.logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--text);cursor:pointer;letter-spacing:-.01em}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nl{background:none;border:none;color:var(--text-muted);font:500 12px/1 'Outfit',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:color .2s}
+.nl:hover{color:var(--gold)}
+.nav-btn{padding:9px 22px;border:1px solid var(--border-gold);background:transparent;color:var(--gold);font:600 11px/1 'Outfit',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .25s}
+.nav-btn:hover{background:var(--gold);color:var(--bg)}
+
+/* ── LAYOUT ── */
+.site{position:relative;z-index:1}
+.wrap{max-width:1160px;margin:0 auto;padding:0 40px}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 40px 80px;position:relative;overflow:hidden}
+.hero-inner{max-width:1160px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--border-gold);border-radius:100px;padding:7px 18px;margin-bottom:28px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pls 2s ease infinite}
+@keyframes pls{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+.hero-h1{font-family:'Playfair Display',serif;font-size:clamp(38px,5vw,62px);font-weight:900;line-height:1.06;letter-spacing:-.02em;color:var(--text);margin-bottom:22px}
+.hero-h1 em{font-style:italic;color:var(--gold)}
+.hero-p{font-size:16px;color:var(--text-muted);line-height:1.8;font-weight:300;margin-bottom:38px;max-width:420px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:52px}
+.btn-p{padding:14px 30px;background:var(--gold);color:var(--bg);border:none;font:700 12px/1 'Outfit',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .25s}
+.btn-p:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,169,110,.3)}
+.btn-g{padding:14px 30px;background:transparent;color:var(--text-muted);border:1px solid var(--border);font:500 12px/1 'Outfit',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .25s}
+.btn-g:hover{border-color:var(--border-gold);color:var(--gold)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding-top:32px;border-top:1px solid var(--border)}
+.hs-num{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--gold);line-height:1}
+.hs-lbl{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-top:5px}
+
+/* ── HERO RIGHT: floating cards ── */
+.hero-right{display:flex;flex-direction:column;gap:14px}
+.fc{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px;padding:20px 24px;backdrop-filter:blur(20px);transition:border-color .3s,transform .3s}
+.fc:hover{border-color:var(--border-gold);transform:translateY(-4px) !important}
+.fc:nth-child(1){animation:flt 5s ease-in-out infinite;margin-left:20px}
+.fc:nth-child(2){animation:flt 5.5s ease-in-out .6s infinite}
+.fc:nth-child(3){animation:flt 4.8s ease-in-out 1.2s infinite;margin-left:20px}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.fc-tag{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:.8;margin-bottom:8px}
+.fc-val{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--text);line-height:1}
+.fc-sub{font-size:12px;color:var(--text-dim);margin-top:4px}
+.fc-bars{display:flex;gap:3px;align-items:flex-end;height:28px;margin-top:10px}
+.fb{flex:1;border-radius:2px 2px 0 0;background:var(--gold-dim);transition:background .2s}
+.fb.pk{background:var(--gold)}
+
+/* ── TRUST BAR ── */
+.trust-bar{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,0.015)}
+.trust-inner{max-width:1160px;margin:0 auto;padding:22px 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.ti{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.ti-dot{width:3px;height:3px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+/* ── SECTION ── */
+.sec{padding:90px 0;opacity:0;transform:translateY(32px);transition:opacity .9s ease,transform .9s ease}
+.sec.vis{opacity:1;transform:none}
+.sec-eye{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.sec-h{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.12;letter-spacing:-.015em;color:var(--text)}
+.sec-h em{font-style:italic;color:var(--text-dim)}
+.sec-sub{font-size:15px;color:var(--text-muted);line-height:1.8;font-weight:300;margin-top:14px;max-width:480px}
+
+/* ── SERVICES ── */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:52px}
+.svc{background:var(--bg);padding:30px 26px;position:relative;overflow:hidden;cursor:pointer;transition:background .3s}
+.svc::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.svc:hover{background:rgba(201,169,110,0.035)}
+.svc:hover::after{transform:scaleX(1)}
+.svc-ico{font-size:20px;margin-bottom:14px;opacity:.8;transition:opacity .3s}
+.svc:hover .svc-ico{opacity:1}
+.svc-t{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text);margin-bottom:9px}
+.svc-d{font-size:13px;color:var(--text-muted);line-height:1.7;font-weight:300}
+
+/* ── SHOWCASE ── */
+.sh-wrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.02);margin-top:52px}
+.sh-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 24px;overflow-x:auto}
+.sh-t{padding:15px 20px;font:600 11px/1 'Outfit',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;white-space:nowrap}
+.sh-t.on{color:var(--gold);border-bottom-color:var(--gold)}
+.sh-t:hover:not(.on){color:var(--text-muted)}
+.sh-body{padding:28px 24px}
+.sh-mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:22px}
+.sh-m{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:16px 14px}
+.sh-ml{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:7px;font-weight:600}
+.sh-mv{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text)}
+.sh-md{font-size:11px;font-weight:700;margin-top:4px}
+.pos{color:#8db88d}.neg{color:var(--gold)}
+.sh-chart{display:flex;gap:4px;align-items:flex-end;height:80px}
+.cb{flex:1;border-radius:2px 2px 0 0;background:rgba(201,169,110,0.1);min-width:0;cursor:pointer;transition:background .2s}
+.cb:hover,.cb.pk{background:var(--gold)}
+
+/* ── CASES ── */
+.cases-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:52px}
+.case{border:1px solid var(--border);border-radius:10px;padding:30px;background:rgba(255,255,255,0.02);transition:border-color .3s,transform .3s;cursor:pointer}
+.case:hover{transform:translateY(-5px)}
+.case.g:hover{border-color:rgba(201,169,110,.3)}
+.case.s:hover{border-color:rgba(155,167,180,.3)}
+.case.c:hover{border-color:rgba(184,124,96,.3)}
+.case-ind{font-size:9px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;margin-bottom:20px}
+.case-ind.g{color:var(--gold)}.case-ind.s{color:#9ba7b4}.case-ind.c{color:#b87c60}
+.case-bl{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:5px;font-weight:700}
+.case-bd{font-size:13px;color:var(--text-muted);line-height:1.65;font-weight:300;margin-bottom:18px}
+.case-res{margin-top:18px;border-top:1px solid var(--border);padding-top:16px;display:flex;align-items:baseline;gap:10px}
+.case-n{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;line-height:1}
+.case-n.g{color:var(--gold)}.case-n.s{color:#9ba7b4}.case-n.c{color:#b87c60}
+.case-nl{font-size:12px;color:var(--text-dim)}
+
+/* ── SPLIT: WHY + PROCESS ── */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.why-list{display:flex;flex-direction:column;gap:16px;margin-top:32px}
+.wi{display:flex;gap:14px;padding:18px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.015);transition:border-color .3s;cursor:pointer}
+.wi:hover{border-color:var(--border-gold)}
+.wi-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.wi-t{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.wi-d{font-size:12px;color:var(--text-muted);line-height:1.65;font-weight:300}
+
+.proc{display:flex;flex-direction:column;margin-top:36px}
+.ps{display:flex;gap:18px;padding-bottom:28px;position:relative}
+.ps:not(:last-child)::after{content:'';position:absolute;left:17px;top:38px;bottom:0;width:1px;background:linear-gradient(to bottom,rgba(201,169,110,.25),transparent)}
+.ps-n{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0;background:var(--bg)}
+.ps-t{font-size:15px;font-weight:600;color:var(--text);margin-bottom:5px}
+.ps-d{font-size:13px;color:var(--text-muted);line-height:1.7;font-weight:300}
+
+/* ── TESTIMONIALS ── */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:52px}
+.tc{border:1px solid var(--border);border-radius:10px;padding:28px;background:rgba(255,255,255,0.02);transition:border-color .3s}
+.tc:hover{border-color:var(--border-gold)}
+.tc-stars{color:var(--gold);font-size:13px;letter-spacing:2px;margin-bottom:16px}
+.tc-q{font-size:14px;color:rgba(237,232,223,.55);line-height:1.8;font-weight:300;font-style:italic;margin-bottom:22px}
+.tc-who{display:flex;align-items:center;gap:12px}
+.tc-av{width:38px;height:38px;border-radius:50%;background:rgba(201,169,110,.12);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0}
+.tc-name{font-size:14px;font-weight:600;color:var(--text)}
+.tc-role{font-size:11px;color:var(--text-dim);margin-top:2px;letter-spacing:.03em}
+
+/* ── PRICING ── */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:52px;align-items:start}
+.pc{border:1px solid var(--border);border-radius:10px;padding:32px 28px;background:rgba(255,255,255,0.02);transition:transform .3s}
+.pc:hover{transform:translateY(-4px)}
+.pc.feat{border-color:var(--border-gold);background:rgba(201,169,110,.035);transform:scale(1.025)}
+.pc.feat:hover{transform:scale(1.025) translateY(-4px)}
+.pc-badge{display:inline-block;padding:3px 10px;background:rgba(201,169,110,.12);border:1px solid var(--border-gold);border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.pc-tier{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--text);margin-bottom:10px}
+.pc-amt{font-family:'Playfair Display',serif;font-size:46px;font-weight:700;color:var(--gold);line-height:1}
+.pc-note{font-size:11px;color:var(--text-dim);margin:6px 0 26px;letter-spacing:.02em}
+.pc-feats{display:flex;flex-direction:column;gap:11px;margin-bottom:28px}
+.pf{display:flex;gap:9px;font-size:13px;color:var(--text-muted);font-weight:300;line-height:1.5}
+.pf-ck{color:var(--gold);flex-shrink:0}
+.pbtn{width:100%;padding:13px;border-radius:3px;font:600 11px/1 'Outfit',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;font-family:'Outfit',sans-serif}
+.pbtn.pri{background:var(--gold);color:var(--bg);border:none}
+.pbtn.pri:hover{background:var(--gold2)}
+.pbtn.sec{background:transparent;color:var(--text-muted);border:1px solid var(--border)}
+.pbtn.sec:hover{border-color:var(--border-gold);color:var(--gold)}
+
+/* ── CONTACT ── */
+.ct-wrap{max-width:680px;margin:52px auto 0;border:1px solid var(--border-gold);border-radius:12px;padding:56px;background:rgba(201,169,110,.025);text-align:center}
+.ct-form{max-width:460px;margin:36px auto 0;display:flex;flex-direction:column;gap:12px;text-align:left}
+.ci{width:100%;padding:14px 16px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;color:var(--text);font:300 14px/1 'Outfit',sans-serif;outline:none;transition:border-color .25s}
+.ci:focus{border-color:rgba(201,169,110,.4)}
+.ci::placeholder{color:var(--text-dim)}
+textarea.ci{resize:vertical;min-height:96px;line-height:1.6}
+.csub{width:100%;padding:14px;background:var(--gold);color:var(--bg);border:none;font:700 11px/1 'Outfit',sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .25s}
+.csub:hover{background:var(--gold2)}
+.cfine{font-size:10px;color:var(--text-dim);text-align:center;letter-spacing:.04em;line-height:1.7}
+.ct-ok{display:none;padding:40px 20px;text-align:center}
+.ct-ok.on{display:block}
+.ct-ok-ico{font-size:36px;margin-bottom:14px;color:var(--gold)}
+.ct-ok-t{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);margin-bottom:10px}
+.ct-ok-s{font-size:14px;color:var(--text-muted);font-weight:300}
+
+/* ── FOOTER ── */
+.footer{padding:56px 0 32px;border-top:1px solid var(--border)}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.fb-brand{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--text);margin-bottom:12px}
+.fb-brand span{color:var(--gold)}
+.fb-tag{font-size:13px;color:var(--text-dim);line-height:1.8;font-weight:300;max-width:200px}
+.fc-ttl{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(237,232,223,.4);margin-bottom:18px}
+.fl{display:flex;flex-direction:column;gap:10px}
+.fll{font-size:13px;color:var(--text-dim);cursor:pointer;transition:color .2s;font-weight:300}
+.fll:hover{color:var(--gold)}
+.fb-line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:22px;font-size:11px;color:var(--text-dim);flex-wrap:wrap;gap:10px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .nav{padding:14px 24px}
+  .nav.scrolled{padding:10px 24px}
+  .nav-links{display:none}
+  .nav-btn{display:block}
+  .hero{padding:90px 24px 70px}
+  .hero-inner{grid-template-columns:1fr;gap:40px}
+  .hero-right{display:none}
+  .wrap{padding:0 24px}
+  .trust-inner{padding:18px 24px;gap:12px}
+  .split{grid-template-columns:1fr;gap:40px}
+  .ft{grid-template-columns:1fr 1fr;gap:32px}
+  .ct-wrap{padding:36px 24px}
+  .footer{padding:44px 0 24px}
+}
+@media(max-width:540px){
+  .hero-h1{font-size:36px}
+  .hero-btns{flex-direction:column}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .btn-p,.btn-g{text-align:center}
+  .price-grid{grid-template-columns:1fr}
+  .pc.feat{transform:none}
+  .pc.feat:hover{transform:translateY(-4px)}
+  .ft{grid-template-columns:1fr}
+  .wrap{padding:0 20px}
+  .sec{padding:64px 0}
+  .cases-grid{grid-template-columns:1fr}
+  .trust-inner{flex-direction:column;align-items:flex-start}
+}
+</style>
+
+<!-- BG CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<div class="site">
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="logo" onclick="sc('hero')">by<span>PETER</span>.ai</div>
+  <div class="nav-links">
+    <button class="nl" onclick="sc('services')">Services</button>
+    <button class="nl" onclick="sc('showcase')">Showcase</button>
+    <button class="nl" onclick="sc('work')">Work</button>
+    <button class="nl" onclick="sc('pricing')">Pricing</button>
+    <button class="nav-btn" onclick="sc('contact')">Book a Call</button>
+  </div>
+  <button class="nav-btn" id="mob-nav-btn" style="display:none" onclick="sc('contact')">Book a Call</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><div class="badge-dot"></div>Next-Generation AI · Trusted Globally</div>
+      <h1 class="hero-h1">Building the Future<br>with <em>Intelligent</em><br>AI Systems</h1>
+      <p class="hero-p">Premium AI solutions, intelligent automation, and cinematic digital experiences for global businesses ready to lead the next decade.</p>
+      <div class="hero-btns">
+        <button class="btn-p" onclick="sc('contact')">Book a Free Call</button>
+        <button class="btn-g" onclick="sc('showcase')">View Live Demo</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hs-num" id="hn1">0+</div><div class="hs-lbl">Projects</div></div>
+        <div><div class="hs-num" id="hn2">$0M+</div><div class="hs-lbl">Revenue Generated</div></div>
+        <div><div class="hs-num" id="hn3">0%</div><div class="hs-lbl">Satisfaction Rate</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="fc">
+        <div class="fc-tag">AI Forecast — Live</div>
+        <div class="fc-val">+284%</div>
+        <div class="fc-sub">Revenue uplift vs baseline</div>
+        <div class="fc-bars">
+          <div class="fb" style="height:42%"></div><div class="fb" style="height:58%"></div>
+          <div class="fb" style="height:48%"></div><div class="fb" style="height:72%"></div>
+          <div class="fb" style="height:82%"></div><div class="fb pk" style="height:100%"></div>
+          <div class="fb" style="height:90%"></div><div class="fb" style="height:96%"></div>
+        </div>
+      </div>
+      <div class="fc">
+        <div class="fc-tag">Model Accuracy</div>
+        <div class="fc-val">99.2%</div>
+        <div class="fc-sub">Prediction confidence score</div>
+      </div>
+      <div class="fc">
+        <div class="fc-tag">Automation Rate</div>
+        <div class="fc-val">97%</div>
+        <div class="fc-sub">Processes fully automated</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="ti"><div class="ti-dot"></div>SOC2-Aligned</div>
+    <div class="ti"><div class="ti-dot"></div>GDPR Compliant</div>
+    <div class="ti"><div class="ti-dot"></div>12+ Countries</div>
+    <div class="ti"><div class="ti-dot"></div>24/7 AI Uptime</div>
+    <div class="ti"><div class="ti-dot"></div>Enterprise Infrastructure</div>
+    <div class="ti"><div class="ti-dot"></div>Full Source Code Ownership</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services" class="sec">
+  <div class="wrap">
+    <div class="sec-eye">What We Build</div>
+    <h2 class="sec-h">Premium AI Services<br><em>for world-class businesses</em></h2>
+    <p class="sec-sub">Every system engineered for performance, built for your vertical, designed to create measurable business impact.</p>
+    <div class="svc-grid">
+      <div class="svc"><div class="svc-ico">◈</div><div class="svc-t">AI SaaS Development</div><div class="svc-d">End-to-end AI-powered platforms built for scale — from architecture to production launch.</div></div>
+      <div class="svc"><div class="svc-ico">⟳</div><div class="svc-t">Business Automation</div><div class="svc-d">Intelligent workflows that eliminate repetitive tasks and unlock operational velocity.</div></div>
+      <div class="svc"><div class="svc-ico">◻</div><div class="svc-t">Website &amp; Web Apps</div><div class="svc-d">Conversion-obsessed digital products with cinematic design and blazing performance.</div></div>
+      <div class="svc"><div class="svc-ico">◉</div><div class="svc-t">AI Analytics Platforms</div><div class="svc-d">Real-time dashboards powered by ML, surfacing insights that drive real decisions.</div></div>
+      <div class="svc"><div class="svc-ico">⊞</div><div class="svc-t">Intelligent Dashboards</div><div class="svc-d">Command centers that translate complex data into clear, actionable business signals.</div></div>
+      <div class="svc"><div class="svc-ico">⬡</div><div class="svc-t">Custom AI Solutions</div><div class="svc-d">Bespoke models trained on your specific data — solving problems no generic tool can.</div></div>
+      <div class="svc"><div class="svc-ico">◑</div><div class="svc-t">Restaurant AI Systems</div><div class="svc-d">AI ordering, demand forecasting, and inventory intelligence built for food service.</div></div>
+      <div class="svc"><div class="svc-ico">▲</div><div class="svc-t">Startup Technology</div><div class="svc-d">Full-stack partnership — from MVP validation to Series A infrastructure.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section id="showcase" class="sec" style="background:rgba(201,169,110,0.012)">
+  <div class="wrap">
+    <div class="sec-eye">Live Demos</div>
+    <h2 class="sec-h">AI Systems <em>in Action</em></h2>
+    <div class="sh-wrap">
+      <div class="sh-tabs">
+        <button class="sh-t on" onclick="setTab(0,this)">Restaurant AI</button>
+        <button class="sh-t" onclick="setTab(1,this)">SaaS Growth</button>
+        <button class="sh-t" onclick="setTab(2,this)">Automation</button>
+      </div>
+      <div class="sh-body">
+        <div class="sh-mets" id="sh-mets"></div>
+        <div class="sh-chart" id="sh-chart"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section id="work" class="sec">
+  <div class="wrap">
+    <div class="sec-eye">Results</div>
+    <h2 class="sec-h">Real Business <em>Transformations</em></h2>
+    <div class="cases-grid">
+      <div class="case g">
+        <div class="case-ind g">Restaurant Chain</div>
+        <div class="case-bl">Problem</div><div class="case-bd">Manual inventory causing 35% food waste and unpredictable demand spikes.</div>
+        <div class="case-bl">Solution</div><div class="case-bd">AI demand forecasting and automated inventory management system.</div>
+        <div class="case-res"><div class="case-n g">+280%</div><div class="case-nl">Revenue Growth in 12 months</div></div>
+      </div>
+      <div class="case s">
+        <div class="case-ind s">SaaS Startup</div>
+        <div class="case-bl">Problem</div><div class="case-bd">Blind product decisions without analytics causing high churn and slow growth.</div>
+        <div class="case-bl">Solution</div><div class="case-bd">Custom real-time AI analytics platform with predictive churn modeling.</div>
+        <div class="case-res"><div class="case-n s">+400%</div><div class="case-nl">User Retention improvement</div></div>
+      </div>
+      <div class="case c">
+        <div class="case-ind c">E-Commerce Brand</div>
+        <div class="case-bl">Problem</div><div class="case-bd">High cart abandonment and poor conversions from a generic shopping experience.</div>
+        <div class="case-bl">Solution</div><div class="case-bd">AI personalization engine with real-time intent prediction and dynamic pricing.</div>
+        <div class="case-res"><div class="case-n c">+180%</div><div class="case-nl">Conversion Rate increase</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY + PROCESS -->
+<section class="sec" style="background:rgba(201,169,110,0.012)">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="sec-eye">Why Us</div>
+        <h2 class="sec-h">The standard for<br><em>premium AI</em></h2>
+        <p class="sec-sub">We don't build generic software. Every system creates measurable business impact from day one.</p>
+        <div class="why-list">
+          <div class="wi"><div class="wi-ico">◈</div><div><div class="wi-t">Industry-Specific AI</div><div class="wi-d">Purpose-built models trained on your vertical's data — not generic off-the-shelf tools.</div></div></div>
+          <div class="wi"><div class="wi-ico">⟳</div><div><div class="wi-t">Production-Ready Speed</div><div class="wi-d">Discovery to deployed product in weeks, not months. We architect for speed without cutting corners.</div></div></div>
+          <div class="wi"><div class="wi-ico">◉</div><div><div class="wi-t">ROI-Driven Approach</div><div class="wi-d">Every feature ships tied to a business metric. No vanity projects. No scope creep.</div></div></div>
+          <div class="wi"><div class="wi-ico">⊞</div><div><div class="wi-t">Enterprise-Grade Security</div><div class="wi-d">SOC2-aligned, end-to-end encrypted, GDPR compliant infrastructure for global businesses.</div></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-eye">How We Work</div>
+        <h2 class="sec-h">From idea to <em>intelligence</em></h2>
+        <div class="proc">
+          <div class="ps"><div class="ps-n">1</div><div><div class="ps-t">Discovery &amp; Strategy</div><div class="ps-d">We map your business goals, data landscape, and competitive position to define which AI systems will create the highest impact.</div></div></div>
+          <div class="ps"><div class="ps-n">2</div><div><div class="ps-t">Architecture &amp; Design</div><div class="ps-d">Our engineers blueprint the technical foundation. Designers craft the experience. Everything reviewed before a single line of code is written.</div></div></div>
+          <div class="ps"><div class="ps-n">3</div><div><div class="ps-t">Build &amp; Train</div><div class="ps-d">We develop, integrate, and train your AI systems in iterative sprints — testing against real-world scenarios at every stage.</div></div></div>
+          <div class="ps"><div class="ps-n">4</div><div><div class="ps-t">Launch &amp; Scale</div><div class="ps-d">Full deployment, monitoring, and continuous optimization. We don't disappear post-launch — we grow with your business.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-eye">Client Results</div>
+    <h2 class="sec-h">What Our Clients Say</h2>
+    <div class="test-grid">
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-q">"byPETER.ai didn't just build a product — they transformed how we think about our entire business. The analytics platform reduced churn by 40% in just 60 days."</p><div class="tc-who"><div class="tc-av">J</div><div><div class="tc-name">James Reyes</div><div class="tc-role">CEO · NovaSaaS</div></div></div></div>
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-q">"Our restaurant chain now runs on AI. Forecasting, inventory, ordering — all automated. We saved over $200,000 in year one alone. The ROI is extraordinary."</p><div class="tc-who"><div class="tc-av">A</div><div><div class="tc-name">Aisha Kimura</div><div class="tc-role">Founder · TableZen Group</div></div></div></div>
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-q">"The technical depth is extraordinary. These aren't just developers — they're AI engineers who understand enterprise business. The systems scale perfectly under load."</p><div class="tc-who"><div class="tc-av">M</div><div><div class="tc-name">Marco Alves</div><div class="tc-role">CTO · Horizons Capital</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="sec" style="background:rgba(201,169,110,0.012)">
+  <div class="wrap">
+    <div class="sec-eye">Investment</div>
+    <h2 class="sec-h">Transparent Pricing</h2>
+    <p class="sec-sub">Every package includes full source code ownership and 90-day post-launch support.</p>
+    <div class="price-grid">
+      <div class="pc">
+        <div class="pc-tier">Starter</div>
+        <div class="pc-amt">$4,999</div>
+        <div class="pc-note">Per project · Full source code included</div>
+        <div class="pc-feats">
+          <div class="pf"><span class="pf-ck">✓</span>AI-powered website build</div>
+          <div class="pf"><span class="pf-ck">✓</span>Lead capture automation</div>
+          <div class="pf"><span class="pf-ck">✓</span>Analytics dashboard</div>
+          <div class="pf"><span class="pf-ck">✓</span>3 AI integrations</div>
+          <div class="pf"><span class="pf-ck">✓</span>30-day support</div>
+        </div>
+        <button class="pbtn sec" onclick="sc('contact')">Get Started</button>
+      </div>
+      <div class="pc feat">
+        <div class="pc-badge">Most Popular</div>
+        <div class="pc-tier">Growth</div>
+        <div class="pc-amt">$14,999</div>
+        <div class="pc-note">Per project · Full source code included</div>
+        <div class="pc-feats">
+          <div class="pf"><span class="pf-ck">✓</span>Full SaaS platform build</div>
+          <div class="pf"><span class="pf-ck">✓</span>Custom AI model training</div>
+          <div class="pf"><span class="pf-ck">✓</span>Real-time analytics suite</div>
+          <div class="pf"><span class="pf-ck">✓</span>Payment &amp; auth integration</div>
+          <div class="pf"><span class="pf-ck">✓</span>Restaurant or business AI module</div>
+          <div class="pf"><span class="pf-ck">✓</span>90-day support &amp; scaling</div>
+        </div>
+        <button class="pbtn pri" onclick="sc('contact')">Get Started</button>
+      </div>
+      <div class="pc">
+        <div class="pc-tier">Enterprise</div>
+        <div class="pc-amt">Custom</div>
+        <div class="pc-note">Scoped to your requirements</div>
+        <div class="pc-feats">
+          <div class="pf"><span class="pf-ck">✓</span>End-to-end AI ecosystem</div>
+          <div class="pf"><span class="pf-ck">✓</span>On-premise or cloud infra</div>
+          <div class="pf"><span class="pf-ck">✓</span>Custom data pipelines</div>
+          <div class="pf"><span class="pf-ck">✓</span>Dedicated AI engineer</div>
+          <div class="pf"><span class="pf-ck">✓</span>Enterprise SLA guarantee</div>
+          <div class="pf"><span class="pf-ck">✓</span>Ongoing retainer available</div>
+        </div>
+        <button class="pbtn sec" onclick="sc('contact')">Contact Us</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="sec">
+  <div class="wrap">
+    <div class="ct-wrap">
+      <div class="sec-eye" style="text-align:center">Get Started</div>
+      <h2 class="sec-h" style="text-align:center;margin-bottom:12px">Let's build intelligent<br>systems for your business.</h2>
+      <p style="font-size:14px;color:var(--text-muted);text-align:center;line-height:1.8;font-weight:300">Book a free strategy call. We'll map out exactly what AI can do for your business — no fluff, just a clear roadmap and real results.</p>
+      <div id="ct-form" class="ct-form">
+        <input class="ci" id="fn" placeholder="Your Full Name" type="text">
+        <input class="ci" id="fe" placeholder="Business Email" type="email">
+        <input class="ci" id="fc" placeholder="Company / Project" type="text">
+        <textarea class="ci" id="fm" placeholder="Tell us about your project or challenge..."></textarea>
+        <button class="csub" onclick="submitCt()">Book My Free Strategy Call</button>
+        <div class="cfine">No commitment required · Response within 24 hours · hello@bypeter.ai</div>
+      </div>
+      <div id="ct-ok" class="ct-ok">
+        <div class="ct-ok-ico">✦</div>
+        <div class="ct-ok-t">Message Received</div>
+        <div class="ct-ok-s">We'll reach out within 24 hours to schedule your strategy call.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="ft">
+      <div>
+        <div class="fb-brand">by<span>PETER</span>.ai</div>
+        <div class="fb-tag">Next-generation AI systems for businesses that refuse to settle for average.</div>
+      </div>
+      <div>
+        <div class="fc-ttl">Services</div>
+        <div class="fl">
+          <div class="fll">AI SaaS Development</div>
+          <div class="fll">Business Automation</div>
+          <div class="fll">Web Development</div>
+          <div class="fll">AI Analytics</div>
+          <div class="fll">Custom AI</div>
+        </div>
+      </div>
+      <div>
+        <div class="fc-ttl">Company</div>
+        <div class="fl">
+          <div class="fll">About Peter</div>
+          <div class="fll">Case Studies</div>
+          <div class="fll">Our Process</div>
+          <div class="fll">Blog</div>
+        </div>
+      </div>
+      <div>
+        <div class="fc-ttl">Contact</div>
+        <div class="fl">
+          <div class="fll">hello@bypeter.ai</div>
+          <div class="fll" onclick="sc('contact')">Book a Strategy Call</div>
+          <div class="fll">LinkedIn</div>
+          <div class="fll">Twitter / X</div>
+        </div>
+      </div>
+    </div>
+    <div class="fb-line">
+      <span>© 2024–2026 byPETER.ai · All rights reserved.</span>
+      <span>Engineered with AI · Privacy · Terms</span>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+// ── BACKGROUND CANVAS ENGINE ──────────────────────────────
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], nebulae = [], beams = [];
+let mouse = { x: -999, y: -999 };
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initNebulae(); });
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+// Nebula blobs
+function initNebulae() {
+  nebulae = [
+    { x: W * 0.75, y: H * 0.15, r: 320, color: 'rgba(201,169,110,', base: 0.055 },
+    { x: W * 0.15, y: H * 0.65, r: 260, color: 'rgba(80,100,160,',  base: 0.04  },
+    { x: W * 0.55, y: H * 0.5,  r: 200, color: 'rgba(140,90,180,',  base: 0.025 },
+    { x: W * 0.9,  y: H * 0.8,  r: 180, color: 'rgba(201,169,110,', base: 0.03  },
+  ];
+}
+initNebulae();
+
+// Stars / particles
+for (let i = 0; i < 180; i++) {
+  particles.push({
+    x: Math.random(), y: Math.random(),
+    r: Math.random() * 1.2 + 0.2,
+    speed: Math.random() * 0.00012 + 0.00003,
+    opacity: Math.random() * 0.6 + 0.1,
+    twinkle: Math.random() * Math.PI * 2,
+    twinkleSpeed: Math.random() * 0.02 + 0.005,
+    connected: [],
+  });
+}
+
+// Light beams
+for (let i = 0; i < 4; i++) {
+  beams.push({
+    x: Math.random(),
+    y: Math.random() * 0.5,
+    angle: -Math.PI / 2 + (Math.random() - 0.5) * 0.4,
+    width: Math.random() * 2 + 1,
+    length: Math.random() * 0.4 + 0.3,
+    opacity: Math.random() * 0.04 + 0.01,
+    speed: (Math.random() - 0.5) * 0.0001,
+    phase: Math.random() * Math.PI * 2,
+  });
+}
+
+let t = 0;
+function draw() {
+  t += 0.008;
+  ctx.clearRect(0, 0, W, H);
+
+  // Base deep background
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#03030a');
+  bgGrad.addColorStop(0.5, '#050508');
+  bgGrad.addColorStop(1, '#030307');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Nebulae — slowly pulsing
+  nebulae.forEach((n, i) => {
+    const pulse = Math.sin(t * 0.4 + i * 1.3) * 0.015 + n.base;
+    const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+    grd.addColorStop(0, n.color + pulse + ')');
+    grd.addColorStop(0.5, n.color + (pulse * 0.4) + ')');
+    grd.addColorStop(1, n.color + '0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.ellipse(n.x, n.y, n.r * (1 + Math.sin(t * 0.25 + i) * 0.04), n.r * 0.7 * (1 + Math.cos(t * 0.3 + i) * 0.04), t * 0.05 + i, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Light beams
+  beams.forEach(b => {
+    b.x += b.speed;
+    if (b.x < -0.1) b.x = 1.1;
+    if (b.x > 1.1) b.x = -0.1;
+    const pulse = Math.sin(t * 0.5 + b.phase) * 0.3 + 0.7;
+    const bx = b.x * W, by = b.y * H;
+    const ex = bx + Math.cos(b.angle) * b.length * H;
+    const ey = by + Math.sin(b.angle) * b.length * H;
+    const beamGrd = ctx.createLinearGradient(bx, by, ex, ey);
+    beamGrd.addColorStop(0, `rgba(201,169,110,0)`);
+    beamGrd.addColorStop(0.3, `rgba(201,169,110,${b.opacity * pulse})`);
+    beamGrd.addColorStop(0.7, `rgba(201,169,110,${b.opacity * pulse * 0.5})`);
+    beamGrd.addColorStop(1, `rgba(201,169,110,0)`);
+    ctx.save();
+    ctx.strokeStyle = beamGrd;
+    ctx.lineWidth = b.width * pulse;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Particle stars — with connections and mouse reaction
+  particles.forEach((p, i) => {
+    p.y -= p.speed;
+    if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+    const px = p.x * W, py = p.y * H;
+
+    // Mouse repulsion
+    const dx = px - mouse.x, dy = py - mouse.y;
+    const md = Math.sqrt(dx * dx + dy * dy);
+    const mdx = md < 120 ? (p.x + dx / md * 0.002) : p.x;
+    const mdy = md < 120 ? (p.y + dy / md * 0.002) : p.y;
+
+    p.twinkle += p.twinkleSpeed;
+    const alpha = p.opacity * (0.6 + Math.sin(p.twinkle) * 0.4);
+
+    // Connect nearby particles
+    for (let j = i + 1; j < particles.length; j++) {
+      const q = particles[j];
+      const qx = q.x * W, qy = q.y * H;
+      const dd = Math.sqrt((px - qx) ** 2 + (py - qy) ** 2);
+      if (dd < 90) {
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(qx, qy);
+        ctx.strokeStyle = `rgba(201,169,110,${(1 - dd / 90) * 0.06})`;
+        ctx.lineWidth = 0.4;
+        ctx.stroke();
+      }
+    }
+
+    ctx.beginPath();
+    ctx.arc(px, py, p.r, 0, Math.PI * 2);
+    // Bigger stars get a glow
+    if (p.r > 1) {
+      const sg = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3);
+      sg.addColorStop(0, `rgba(230,210,170,${alpha})`);
+      sg.addColorStop(1, `rgba(230,210,170,0)`);
+      ctx.fillStyle = sg;
+      ctx.arc(px, py, p.r * 3, 0, Math.PI * 2);
+    } else {
+      ctx.fillStyle = `rgba(220,205,170,${alpha})`;
+    }
+    ctx.fill();
+  });
+
+  // Subtle horizontal scanlines (cinematic)
+  ctx.fillStyle = 'rgba(0,0,0,0.018)';
+  for (let y = 0; y < H; y += 3) {
+    ctx.fillRect(0, y, W, 1);
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ── NAV SCROLL ──────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+}, { passive: true });
+
+// Mobile CTA
+if (window.innerWidth <= 900) document.getElementById('mob-nav-btn').style.display = 'block';
+
+// ── SMOOTH SCROLL ──────────────────────────────────────────
+function sc(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
+
+// ── COUNTER ANIMATION ──────────────────────────────────────
+function animNum(el, target, pre, suf, dur) {
+  let s = null;
+  const step = ts => {
+    if (!s) s = ts;
+    const p = Math.min((ts - s) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = pre + Math.floor(e * target) + suf;
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = pre + target + suf;
+  };
+  requestAnimationFrame(step);
+}
+const cObs = new IntersectionObserver(([en]) => {
+  if (!en.isIntersecting) return;
+  cObs.disconnect();
+  animNum(document.getElementById('hn1'), 150, '', '+', 1800);
+  setTimeout(() => animNum(document.getElementById('hn2'), 40, '$', 'M+', 2000), 200);
+  setTimeout(() => animNum(document.getElementById('hn3'), 99, '', '%', 1600), 400);
+}, { threshold: 0.4 });
+cObs.observe(document.getElementById('hn1'));
+
+// ── SECTION REVEAL ─────────────────────────────────────────
+const secObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.sec').forEach(s => secObs.observe(s));
+
+// ── SHOWCASE TABS ──────────────────────────────────────────
+const tabsD = [
+  { mets: [{ l:'Orders Today',v:'1,284',d:'+12%',p:true },{ l:'Waste Reduced',v:'38%',d:'-22%',p:true },{ l:'Daily Revenue',v:'$48,200',d:'+31%',p:true },{ l:'Efficiency',v:'97/100',d:'+18%',p:true }], bars:[55,70,58,88,92,76,95,84,100,78,90,85] },
+  { mets: [{ l:'Active Users',v:'24,891',d:'+18%',p:true },{ l:'Churn Rate',v:'2.1%',d:'-40%',p:true },{ l:'MRR',v:'$127,400',d:'+55%',p:true },{ l:'NPS Score',v:'71',d:'+22%',p:true }], bars:[40,55,68,72,79,84,76,90,95,88,100,97] },
+  { mets: [{ l:'Hours Saved',v:'340h/mo',d:'+100%',p:true },{ l:'Error Rate',v:'0.02%',d:'-98%',p:true },{ l:'Cost Savings',v:'$82,000',d:'+200%',p:true },{ l:'Throughput',v:'5.4×',d:'+440%',p:true }], bars:[20,35,50,62,75,82,88,90,95,98,100,99] },
+];
+function renderTab(i) {
+  const d = tabsD[i];
+  document.getElementById('sh-mets').innerHTML = d.mets.map(m => `<div class="sh-m"><div class="sh-ml">${m.l}</div><div class="sh-mv">${m.v}</div><div class="sh-md ${m.p ? 'pos' : 'neg'}">${m.d}</div></div>`).join('');
+  const pk = Math.max(...d.bars);
+  document.getElementById('sh-chart').innerHTML = d.bars.map(h => `<div class="cb${h === pk ? ' pk' : ''}" style="height:${h}%"></div>`).join('');
+}
+function setTab(i, btn) {
+  document.querySelectorAll('.sh-t').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  renderTab(i);
+}
+renderTab(0);
+
+// ── CONTACT FORM ────────────────────────────────────────────
+function submitCt() {
+  const n = document.getElementById('fn').value.trim();
+  const e = document.getElementById('fe').value.trim();
+  if (!n || !e) return;
+  document.getElementById('ct-form').style.display = 'none';
+  document.getElementById('ct-ok').classList.add('on');
+}
+</script>
